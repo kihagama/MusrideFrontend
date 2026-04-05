@@ -1,38 +1,128 @@
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, Image, TouchableOpacity, Animated, Dimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
+import React, { useRef, useEffect } from 'react'
+import { Link } from 'expo-router'
+
+const { height } = Dimensions.get('window')
 
 export default function Index() {
+
+  // Animation values
+  const curveAnim = useRef(new Animated.Value(-200)).current
+  const logoScale = useRef(new Animated.Value(0.6)).current
+  const logoOpacity = useRef(new Animated.Value(0)).current
+  const textAnim = useRef(new Animated.Value(30)).current
+  const textOpacity = useRef(new Animated.Value(0)).current
+
+  // Button starts BELOW screen
+  const buttonAnim = useRef(new Animated.Value(height)).current
+
+  useEffect(() => {
+    Animated.sequence([
+      // Curve
+      Animated.timing(curveAnim, {
+        toValue: 0,
+        duration: 700,
+        useNativeDriver: true,
+      }),
+
+      // Logo
+      Animated.parallel([
+        Animated.spring(logoScale, {
+          toValue: 1,
+          friction: 5,
+          useNativeDriver: true,
+        }),
+        Animated.timing(logoOpacity, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]),
+
+      // Text
+      Animated.parallel([
+        Animated.timing(textAnim, {
+          toValue: 0,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(textOpacity, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]),
+
+      // Button slides UP from bottom of screen
+      Animated.spring(buttonAnim, {
+        toValue: 0,
+        friction: 8,
+        tension: 80,
+        useNativeDriver: true,
+      }),
+    ]).start()
+  }, [])
+
   return (
     <LinearGradient
       colors={['#243c18ff', '#0e3f13ff']}
       style={styles.container}
     >
-      {/* Decorative Curve */}
-      <View style={styles.curve} />
 
-      {/* TOP SECTION (Logo) */}
+      {/* Curve */}
+      <Animated.View
+        style={[
+          styles.curve,
+          { transform: [{ translateY: curveAnim }] }
+        ]}
+      />
+
+      {/* Logo */}
       <View style={styles.top}>
-        <Image
+        <Animated.Image
           source={require('../assets/images/icon.png')}
-          style={styles.logo}
           resizeMode="contain"
+          style={[
+            styles.logo,
+            {
+              opacity: logoOpacity,
+              transform: [{ scale: logoScale }],
+            },
+          ]}
         />
       </View>
 
-      {/* MIDDLE SECTION (Texts) */}
+      {/* Text */}
       <View style={styles.middle}>
-        <Text style={styles.title}>Welcome to MusRide</Text>
-        <Text style={styles.subtitle}>
-          Fast, safe and affordable rides around campus.
-        </Text>
+        <Animated.View
+          style={{
+            opacity: textOpacity,
+            transform: [{ translateY: textAnim }],
+            alignItems: 'center',
+          }}
+        >
+          <Text style={styles.title}>Welcome to MusRide</Text>
+          <Text style={styles.subtitle}>
+            Fast, safe and affordable rides around campus.
+          </Text>
+        </Animated.View>
       </View>
 
-      {/* BOTTOM SECTION (Button) */}
+        {/* Button */}
       <View style={styles.bottom}>
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>Get Started Now</Text>
-        </TouchableOpacity>
+        <Animated.View
+          style={{
+            transform: [{ translateY: buttonAnim }],
+          }}
+        >
+          <TouchableOpacity style={styles.button} activeOpacity={0.85}>
+            <Link href="/(Auths)/login">
+            <Text style={styles.buttonText}>Get Started Now</Text>
+            </Link>
+            
+          </TouchableOpacity>
+        </Animated.View>
       </View>
 
     </LinearGradient>
@@ -49,7 +139,7 @@ const styles = StyleSheet.create({
     top: -120,
     width: '140%',
     height: 300,
-    backgroundColor: '#F4A261',
+    backgroundColor: '#fb923c',
     borderBottomLeftRadius: 300,
     borderBottomRightRadius: 300,
     left: '-18%',
@@ -72,6 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingBottom: 40,
+    overflow: 'hidden',
   },
 
   logo: {
@@ -96,16 +187,15 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: '#A5D6A7',
+    backgroundColor: '#fb923c',
     paddingVertical: 16,
     paddingHorizontal: 60,
     borderRadius: 32,
     elevation: 4,
-    
   },
 
   buttonText: {
-    color: '#535e1bff',
+    color: 'white',
     fontSize: 17,
     fontWeight: '600',
   },
